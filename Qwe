@@ -1,0 +1,136 @@
+-- [[ NINJA CUSTOM EXECUTOR UI (SNAPDRAGON 695 OPTIMIZED) ]] --
+-- แยกปุ่มเปิด/ปิดไปไว้ที่มุมขวาบน เพื่อไม่ให้ทับกับเมนูหลัก
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local LogService = game:GetService("LogService")
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "Ninja_Executor_Side"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+
+-- --- [ 🔴 ปุ่มเปิด/ปิด แยกตำแหน่งไปมุมขวาบน ] ---
+local ToggleBtn = Instance.new("TextButton")
+ToggleBtn.Size = UDim2.new(0, 45, 0, 45)
+ToggleBtn.Position = UDim2.new(1, -60, 0, 20) -- มุมขวาบน (หลบปุ่มเดิม)
+ToggleBtn.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+ToggleBtn.Text = "🥷"
+ToggleBtn.TextColor3 = Color3.fromRGB(0, 255, 150)
+ToggleBtn.TextSize = 20
+ToggleBtn.Font = Enum.Font.GothamBold
+ToggleBtn.Parent = ScreenGui
+
+local BtnCorner = Instance.new("UICorner")
+BtnCorner.CornerRadius = UDim.new(0, 50) -- ทรงกลมเท่ๆ
+BtnCorner.Parent = ToggleBtn
+
+-- --- [ 🖥️ หน้าต่างเมนูหลัก (Main UI) ] ---
+local ExecFrame = Instance.new("Frame")
+ExecFrame.Size = UDim2.new(0, 260, 0, 380)
+ExecFrame.Position = UDim2.new(0.5, 40, 0.4, -150) -- เยื้องขวาเล็กน้อยไม่ให้ทับตัวแรก
+ExecFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 22)
+ExecFrame.BorderSizePixel = 0
+ExecFrame.Active = true
+ExecFrame.Draggable = true -- ลากย้ายได้บนมือถือ
+ExecFrame.Visible = false -- เริ่มต้นปิดไว้
+ExecFrame.Parent = ScreenGui
+Instance.new("UICorner", ExecFrame).CornerRadius = UDim.new(0, 10)
+
+-- --- [ ✍️ ช่องวางโค้ด / พิมพ์โค้ด (TextBox) ] ---
+local CodeInput = Instance.new("TextBox")
+CodeInput.Size = UDim2.new(1, -20, 0, 220) -- ขยายขนาดให้พิมพ์สะดวกขึ้น
+CodeInput.Position = UDim2.new(0, 10, 0, 15)
+CodeInput.BackgroundColor3 = Color3.fromRGB(30, 30, 35)
+CodeInput.Text = ""
+CodeInput.PlaceholderText = "วางโค้ดที่นี่..."
+CodeInput.TextColor3 = Color3.fromRGB(255, 255, 255)
+CodeInput.TextXAlignment = Enum.TextXAlignment.Left
+CodeInput.TextYAlignment = Enum.TextYAlignment.Top
+CodeInput.Font = Enum.Font.Code
+CodeInput.TextSize = 12
+CodeInput.ClearTextOnFocus = false
+CodeInput.MultiLine = true -- พิมพ์ได้หลายบรรทัด
+CodeInput.Parent = ExecFrame
+Instance.new("UICorner", CodeInput).CornerRadius = UDim.new(0, 6)
+
+-- --- [ 🚀 ปุ่ม Execute (รันโค้ด) ] ---
+local ExecBtn = Instance.new("TextButton")
+ExecBtn.Size = UDim2.new(0, 115, 0, 40)
+ExecBtn.Position = UDim2.new(0, 10, 0, 250)
+ExecBtn.BackgroundColor3 = Color3.fromRGB(0, 180, 100)
+ExecBtn.Text = "EXECUTE"
+ExecBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+ExecBtn.TextSize = 14
+ExecBtn.Font = Enum.Font.GothamBold
+ExecBtn.Parent = ExecFrame
+Instance.new("UICorner", ExecBtn).CornerRadius = UDim.new(0, 6)
+
+-- --- [ 🧹 ปุ่ม Clear (ล้างข้อความ) ] ---
+local ClearBtn = Instance.new("TextButton")
+ClearBtn.Size = UDim2.new(0, 115, 0, 40)
+ClearBtn.Position = UDim2.new(1, -125, 0, 250)
+ClearBtn.BackgroundColor3 = Color3.fromRGB(180, 50, 50)
+ClearBtn.Text = "CLEAR"
+ClearBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+ClearBtn.TextSize = 14
+ClearBtn.Font = Enum.Font.GothamBold
+ClearBtn.Parent = ExecFrame
+Instance.new("UICorner", ClearBtn).CornerRadius = UDim.new(0, 6)
+
+-- --- [ 📜 ช่องแสดงสถานะ / Console Log ] ---
+local StatusLabel = Instance.new("TextLabel")
+StatusLabel.Size = UDim2.new(1, -20, 0, 65)
+StatusLabel.Position = UDim2.new(0, 10, 0, 300)
+StatusLabel.BackgroundColor3 = Color3.fromRGB(15, 15, 18)
+StatusLabel.Text = "Status: Ready"
+StatusLabel.TextColor3 = Color3.fromRGB(150, 150, 150)
+StatusLabel.TextSize = 11
+StatusLabel.Font = Enum.Font.Code
+StatusLabel.TextXAlignment = Enum.TextXAlignment.Left
+StatusLabel.TextYAlignment = Enum.TextYAlignment.Top
+StatusLabel.TextWrapped = true
+StatusLabel.Parent = ExecFrame
+Instance.new("UICorner", StatusLabel).CornerRadius = UDim.new(0, 6)
+
+-- --- [ ⚙️ SYSTEM LOGIC (ระบบการทำงาน) ] ---
+
+-- 1. ปุ่ม เปิด/ปิด เมนู
+ToggleBtn.MouseButton1Click:Connect(function()
+	ExecFrame.Visible = not ExecFrame.Visible
+end)
+
+-- 2. ปุ่ม Clear ล้างข้อความ
+ClearBtn.MouseButton1Click:Connect(function()
+	CodeInput.Text = ""
+	StatusLabel.Text = "Status: Cleared"
+	StatusLabel.TextColor3 = Color3.fromRGB(150, 150, 150)
+end)
+
+-- 3. ปุ่ม Execute (รันสคริปต์)
+ExecBtn.MouseButton1Click:Connect(function()
+	local code = CodeInput.Text
+	if code == "" or code == " " then
+		StatusLabel.Text = "Status: Code is empty!"
+		StatusLabel.TextColor3 = Color3.fromRGB(255, 200, 0)
+		return
+	end
+
+	-- ใช้ loadstring ในการแปลง Text เป็นโค้ดที่รันได้
+	local success, func = pcall(function()
+		return loadstring(code)
+	end)
+
+	if success and type(func) == "function" then
+		local runSuccess, err = pcall(func)
+		if runSuccess then
+			StatusLabel.Text = "Status: Executed Successfully!"
+			StatusLabel.TextColor3 = Color3.fromRGB(0, 255, 150)
+		else
+			StatusLabel.Text = "Error: " .. tostring(err)
+			StatusLabel.TextColor3 = Color3.fromRGB(255, 80, 80)
+		end
+	else
+		StatusLabel.Text = "Syntax Error: " .. tostring(func)
+		StatusLabel.TextColor3 = Color3.fromRGB(255, 80, 80)
+	end
+end)
